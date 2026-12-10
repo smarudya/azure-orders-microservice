@@ -1,5 +1,6 @@
 using OpenTelemetry.Trace;
 using Orders.Api.Contracts;
+using Orders.Api.Middleware;
 using Orders.Api.Services;
 using Orders.Domain.Enums;
 using Orders.Infrastructure;
@@ -18,10 +19,26 @@ builder.Services.AddOpenTelemetry()
         tracing.AddHttpClientInstrumentation();
     });
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 builder.Services.AddOrdersInfrastructure(builder.Configuration);
 builder.Services.AddScoped<OrderCommandService>();
 
 var app = builder.Build();
+
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseApiSecurityHeaders();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (!app.Environment.IsProduction())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 await using (var scope = app.Services.CreateAsyncScope())
 {

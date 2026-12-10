@@ -24,6 +24,22 @@ packages/
 ## Logs
 *.log
 
+## Secrets / local state (never commit)
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+secrets.json
+appsettings.*.local.json
+*.db
+*.db-shm
+*.db-wal
+
 ## OS files
 Thumbs.db
 .DS_Store
+
+*.tfstate
+*.tfstate.*
